@@ -1,0 +1,74 @@
+
+//backend laravel
+app/
+├── Models/
+│   ├── User.php
+│   ├── Customer.php
+│   ├── SportsCenter.php
+│   ├── Facility.php
+│   ├── SportType.php
+│   ├── Booking.php
+│   ├── PricingRule.php
+│   ├── Payment.php
+│   └── Maintenance.php
+│
+├── Http/
+│   ├── Controllers/
+│   │   └── API/
+│   │       ├── AuthController.php
+│   │       ├── SportsCenterController.php
+│   │       ├── FacilityController.php
+│   │       ├── BookingController.php
+│   │       ├── PaymentController.php
+│   │       └── DashboardController.php
+│   │
+│   ├── Requests/
+│   │   ├── StoreBookingRequest.php
+│   │   └── StoreFacilityRequest.php
+│   │
+│   └── Resources/
+│
+├── Services/
+│   ├── BookingService.php
+│   ├── AvailabilityService.php
+│   ├── PricingService.php
+│   └── PaymentService.php
+│
+└── Policies/
+    ├── BookingPolicy.php
+    ├── FacilityPolicy.php
+    └── SportsCenterPolicy.php
+
+
+// Frontend
+src/
+├── assets/
+├── components/
+│   ├── common/
+│   ├── booking/
+│   ├── facility/
+│   └── dashboard/
+│
+├── layouts/
+│   ├── CustomerLayout.vue
+│   ├── StaffLayout.vue
+│   └── AdminLayout.vue
+│
+├── pages/
+│   ├── auth/
+│   ├── customer/
+│   ├── staff/
+│   ├── manager/
+│   └── admin/
+│
+├── router/
+│   └── index.js
+│
+├── services/
+│   ├── api.js
+│   ├── bookingService.js
+│   └── paymentService.js
+│
+└── stores/
+    ├── auth.js
+    └── booking.js

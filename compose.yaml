@@ -1,6 +1,5 @@
 services:
     laravel-service:
-        container_name: laravel-container
         build:
             context: .
             dockerfile: docker/laravel/Dockerfile
@@ -12,12 +11,19 @@ services:
         ports:
             - "8000:8000"
             - "8080:8080"
+        environment:
+            DB_CONNECTION: mysql
+            DB_HOST: mysql-service
+            DB_PORT: 3306
+            DB_DATABASE: sport_field_system
+            DB_USERNAME: sport_field_user
+            DB_PASSWORD: sport_field_password
         depends_on:
-            - mysql-service
+            mysql-service:
+                condition: service_healthy
         command: [ "bash", "/usr/local/bin/entrypoint.development.sh" ]
 
     vuejs-service:
-        container_name: vuejs-container
         build:
             context: .
             dockerfile: docker/vuejs/Dockerfile
@@ -33,19 +39,22 @@ services:
 
     mysql-service:
         image: mysql:8.0
-        container_name: mysql-container
         environment:
-            MYSQL_DATABASE: chat_system
-            MYSQL_USER: chat_user
-            MYSQL_PASSWORD: chat_password
+            MYSQL_DATABASE: sport_field_system
+            MYSQL_USER: sport_field_user
+            MYSQL_PASSWORD: sport_field_password
             MYSQL_ROOT_PASSWORD: root
             TZ: UTC
         volumes:
             - mysql_data:/var/lib/mysql
+        healthcheck:
+            test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+            interval: 5s
+            timeout: 5s
+            retries: 20
 
     phpmyadmin:
         image: phpmyadmin:5.2.2
-        container_name: phpmyadmin-container
         depends_on:
             - mysql-service
         environment:

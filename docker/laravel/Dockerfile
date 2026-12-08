@@ -24,13 +24,7 @@ COPY --from=composer:2.9 /usr/bin/composer /usr/bin/composer
 
 COPY --from=node:latest /usr/local /usr/local
 
-COPY laravel-app /var/www/html
-
-RUN chown -R www-data:www-data /var/www/html/bootstrap/cache \
-    && chown -R www-data:www-data /var/www/html/storage \
-    && chmod +x /usr/local/bin/*.sh
-
-RUN composer install
+RUN chmod +x /usr/local/bin/*.sh
 
 EXPOSE 8000
 

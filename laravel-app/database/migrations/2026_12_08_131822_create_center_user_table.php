@@ -15,8 +15,10 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained('users')->onDelete('cascade');
             $table->foreignId('sports_center_id')->constrained('sports_centers')->onDelete('cascade');
-            $table->string('center_role')->default('staff');//manager, staff
+            $table->string('center_role')->default('staff'); // manager, staff
             $table->timestamps();
+
+            $table->unique(['user_id', 'sports_center_id']);
         });
     }
 

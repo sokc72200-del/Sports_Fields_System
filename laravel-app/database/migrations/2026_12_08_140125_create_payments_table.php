@@ -18,8 +18,8 @@ return new class extends Migration
             $table->decimal('amount', 10, 2)->default(0.00);
             $table->string('payment_method')->nullable();
             $table->string('transaction_reference')->nullable();
-            $table->string('payment_status')->default('pending');//pending, completed, failed
-            $table->datetimes('paid_at')->nullable();//When the payment was made
+            $table->string('payment_status')->default('pending'); // pending, completed, failed
+            $table->dateTime('paid_at')->nullable(); // When the payment was made.
             $table->timestamps();
         });
     }

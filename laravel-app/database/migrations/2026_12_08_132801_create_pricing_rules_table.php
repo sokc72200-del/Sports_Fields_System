@@ -15,13 +15,13 @@ return new class extends Migration
             $table->id();
             $table->foreignId('facility_id')->constrained('facilities')->onDelete('cascade');
             $table->string('name');
-            $table->string('day_of_week')->nullable();//Monday, Tuesday, Wednesday, Thursday, Friday
+            $table->string('day_of_week')->nullable(); // Monday, Tuesday, Wednesday, Thursday, Friday
             $table->time('start_time')->nullable();
             $table->time('end_time')->nullable();
             $table->decimal('price_per_hour', 10, 2)->default(0.00);
             $table->dateTime('effective_from')->nullable();
             $table->dateTime('effective_to')->nullable();
-            $table->string('status')->default('active');//active, inactive
+            $table->string('status')->default('active'); // active, inactive
             $table->timestamps();
         });
     }

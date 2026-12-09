@@ -17,7 +17,7 @@ return new class extends Migration
             $table->dateTime('start_at');
             $table->dateTime('end_at')->nullable();
             $table->text('description')->nullable();
-            $table->string('status')->default('scheduled');//scheduled, in_progress, completed
+            $table->string('status')->default('scheduled'); // scheduled, in_progress, completed
             $table->timestamps();
         });
     }

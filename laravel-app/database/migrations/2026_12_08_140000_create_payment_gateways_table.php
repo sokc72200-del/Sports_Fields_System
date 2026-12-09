@@ -15,7 +15,7 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->string('provider')->nullable();
-            $table->string('status')->default('active');//active, inactive
+            $table->string('status')->default('active'); // active, inactive
             $table->timestamps();
         });
     }

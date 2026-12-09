@@ -14,11 +14,13 @@ return new class extends Migration
         Schema::create('operating_hours', function (Blueprint $table) {
             $table->id();
             $table->foreignId('sports_center_id')->constrained('sports_centers')->onDelete('cascade');
-            $table->string('day_of_week');//Monday, Tuesday, Wednesday, Thursday, Friday
+            $table->string('day_of_week'); // Monday through Sunday
             $table->time('open_time');
             $table->time('close_time');
-            $table->boolean('is_closed')->default(false);//If the center is closed on that day
+            $table->boolean('is_closed')->default(false); // Whether the center is closed on that day.
             $table->timestamps();
+
+            $table->unique(['sports_center_id', 'day_of_week']);
         });
     }
 

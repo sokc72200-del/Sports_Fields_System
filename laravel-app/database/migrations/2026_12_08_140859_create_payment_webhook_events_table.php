@@ -16,9 +16,9 @@ return new class extends Migration
             $table->string('provider');
             $table->string('event_reference')->unique();
             $table->string('event_type');
-            $table->string('processing_status')->default('pending');//pending, processed, failed
-            $table->timestamps('received_at')->nullable();//When the webhook event was received
-            $table->timestamps('processed_at')->nullable();//When the webhook event was processed
+            $table->string('processing_status')->default('pending'); // pending, processed, failed
+            $table->timestamp('received_at')->nullable(); // When the webhook event was received.
+            $table->timestamp('processed_at')->nullable(); // When the webhook event was processed.
             $table->timestamps();
         });
     }

@@ -17,9 +17,9 @@ return new class extends Migration
             $table->foreignId('pricing_rule_id')->constrained('pricing_rules')->onDelete('cascade');
             $table->dateTime('start_time');
             $table->dateTime('end_time');
-            $table->decimal('hour', 8, 2)->useCurrent();
-            $table->decimal('price_per_hour', 10, 2)->useCurrent();
-            $table->decimal('subtotal', 10, 2)->useCurrent();
+            $table->decimal('hour', 8, 2);
+            $table->decimal('price_per_hour', 10, 2);
+            $table->decimal('subtotal', 10, 2);
             $table->timestamps();
         });
     }

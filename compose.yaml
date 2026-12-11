@@ -6,6 +6,9 @@ services:
         working_dir: /var/www/html
         volumes:
             - ./laravel-app:/var/www/html
+            - laravel_vendor:/var/www/html/vendor
+            - laravel_composer_cache:/root/.composer/cache
+            - frankenphp_bin:/opt/frankenphp
             - ./docker/laravel/entrypoint.development.sh:/usr/local/bin/entrypoint.development.sh
             - ./docker/laravel/supervisord.development.conf:/etc/supervisor/conf.d/supervisord.development.conf
         ports:
@@ -67,3 +70,6 @@ services:
             - "9000:80"
 volumes:
     mysql_data:
+    laravel_vendor:
+    laravel_composer_cache:
+    frankenphp_bin:

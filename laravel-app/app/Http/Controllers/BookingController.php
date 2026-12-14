@@ -15,6 +15,8 @@ class BookingController extends Controller
 {
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', Booking::class);
+
         $bookings = Booking::query()
             ->with(['customer', 'facility'])
             ->latest()
@@ -25,6 +27,8 @@ class BookingController extends Controller
 
     public function store(Request $request): JsonResponse
     {
+        $this->authorize('create', Booking::class);
+
         $validated = $request->validate([
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'customer_name' => ['required_without:customer_id', 'nullable', 'string', 'max:255'],
@@ -83,11 +87,15 @@ class BookingController extends Controller
 
     public function show(Booking $booking): JsonResponse
     {
+        $this->authorize('view', $booking);
+
         return response()->json($booking->load(['customer', 'facility', 'user']));
     }
 
     public function update(Request $request, Booking $booking): JsonResponse
     {
+        $this->authorize('update', $booking);
+
         $validated = $request->validate([
             'customer_id' => ['sometimes', 'integer', 'exists:customers,id'],
             'facility_id' => ['sometimes', 'integer', 'exists:facilities,id'],
@@ -129,6 +137,8 @@ class BookingController extends Controller
 
     public function destroy(Booking $booking): JsonResponse
     {
+        $this->authorize('delete', $booking);
+
         $booking->delete();
 
         return response()->json(null, 204);

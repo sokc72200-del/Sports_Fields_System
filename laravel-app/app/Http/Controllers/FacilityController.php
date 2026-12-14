@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Facility;
+use App\Models\SportsCenter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -11,6 +12,8 @@ class FacilityController extends Controller
 {
     public function index(): JsonResponse
     {
+        $this->authorize('viewAny', Facility::class);
+
         $facilities = Facility::query()
             ->latest()
             ->get();
@@ -20,6 +23,8 @@ class FacilityController extends Controller
 
     public function show(Facility $facility): JsonResponse
     {
+        $this->authorize('view', $facility);
+
         return response()->json($facility->load('sportsCenter', 'sportType'));
     }
 
@@ -32,6 +37,9 @@ class FacilityController extends Controller
             'sport_type_id' => ['required', 'exists:sport_types,id'],
             'status' => ['sometimes', 'string', Rule::in(['active', 'inactive'])],
         ]);
+
+        $sportsCenter = SportsCenter::findOrFail($validated['sports_center_id']);
+        $this->authorize('createForCenter', [Facility::class, $sportsCenter]);
 
         $facility = Facility::create($validated);
 
@@ -48,6 +56,11 @@ class FacilityController extends Controller
             'status' => ['sometimes', 'string', Rule::in(['active', 'inactive'])],
         ]);
 
+        $targetCenter = SportsCenter::findOrFail(
+            $validated['sports_center_id'] ?? $facility->sports_center_id
+        );
+        $this->authorize('createForCenter', [Facility::class, $targetCenter]);
+
         $facility->update($validated);
 
         return response()->json($facility);
@@ -55,6 +68,8 @@ class FacilityController extends Controller
 
     public function destroy(Facility $facility): JsonResponse
     {
+        $this->authorize('delete', $facility);
+
         $facility->delete();
 
         return response()->json(null, 204);

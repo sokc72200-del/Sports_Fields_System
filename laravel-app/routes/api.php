@@ -27,3 +27,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('payments/process', [PaymentController::class, 'processPayment']);
     Route::get('dashboard', [DashboardController::class, 'index']);
 });
+
+

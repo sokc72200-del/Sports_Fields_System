@@ -34,9 +34,8 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $request->validate([
-            'email' => 'required|email|unique:users|@',
-            'password' => 'required|string|min:8|regex:/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/',
-            'confirm_password' => 'required|string|same:password',
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
         ]);
 
         if (! auth()->attempt($request->only('email', 'password'))) {

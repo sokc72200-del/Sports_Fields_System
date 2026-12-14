@@ -21,6 +21,8 @@ class AuthController extends Controller
             'name' => $validated['name'],
             'email' => $validated['email'],
             'password' => bcrypt($validated['password']),
+            'role' => 'customer',
+            'status' => 'active',
         ]);
 
         $token = $user->createToken('auth_token')->plainTextToken;
@@ -42,7 +44,14 @@ class AuthController extends Controller
             return response()->json(['message' => 'Invalid credentials'], 401);
         }
 
-        $token = auth()->user()->createToken('auth_token')->plainTextToken;
+        $user = auth()->user();
+        if (strtolower((string) $user->status) !== 'active') {
+            auth()->logout();
+
+            return response()->json(['message' => 'Account is inactive'], 403);
+        }
+
+        $token = $user->createToken('auth_token')->plainTextToken;
 
         return response()->json([
             'access_token' => $token,

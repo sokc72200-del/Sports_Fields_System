@@ -61,6 +61,11 @@ class FacilityController extends Controller
         );
         $this->authorize('createForCenter', [Facility::class, $targetCenter]);
 
+        if (strtolower((string) $request->user()->role) === 'manager'
+            && $facility->sports_center_id !== $targetCenter->id) {
+            $this->authorize('update', $facility);
+        }
+
         $facility->update($validated);
 
         return response()->json($facility);

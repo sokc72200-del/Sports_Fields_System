@@ -23,7 +23,7 @@ class SportsCenterPolicy
 
     public function view(User $user, SportsCenter $sportsCenter): bool
     {
-        return $this->isAssignedToCenter($user, $sportsCenter);
+        return true;
     }
 
     public function create(User $user): bool

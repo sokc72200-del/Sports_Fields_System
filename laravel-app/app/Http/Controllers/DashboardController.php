@@ -7,11 +7,17 @@ use App\Models\Payment;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $role = strtolower((string) $request->user()->role);
+        if (! in_array($role, ['admin', 'super_admin', 'superadmin'], true)) {
+            abort(403, 'Only administrators may view dashboard totals.');
+        }
+
         $data = [
             'totalUsers' => User::count(),
             'totalBookings' => Booking::count(),

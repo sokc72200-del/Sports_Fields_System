@@ -17,24 +17,48 @@ class BookingController extends Controller
     {
         $this->authorize('viewAny', Booking::class);
 
+        $user = request()->user();
+        $role = strtolower((string) $user->role);
+
         $bookings = Booking::query()
             ->with(['customer', 'facility'])
-            ->latest()
-            ->get();
+            ->latest();
+
+        if (in_array($role, ['staff', 'manager'], true)) {
+            $centerIds = $user->sportsCenters()->pluck('sports_centers.id');
+            $bookings->whereHas('facility', fn ($query) => $query->whereIn('sports_center_id', $centerIds));
+        } elseif ($role === 'customer') {
+            $customerId = $user->customer()->value('id');
+            $bookings->where(function ($query) use ($user, $customerId) {
+                $query->where('created_by', $user->id);
+                if ($customerId !== null) {
+                    $query->orWhere('customer_id', $customerId);
+                }
+            });
+        }
+
+        $bookings = $bookings->get();
 
         return response()->json($bookings);
     }
 
     public function store(Request $request): JsonResponse
     {
-        $this->authorize('create', Booking::class);
+        $user = $request->user();
+        if ($user !== null) {
+            $this->authorize('create', Booking::class);
+        }
 
         $validated = $request->validate([
             'customer_id' => ['nullable', 'integer', 'exists:customers,id'],
             'customer_name' => ['required_without:customer_id', 'nullable', 'string', 'max:255'],
             'customer_email' => ['required_without:customer_id', 'nullable', 'email', 'max:255'],
             'customer_phone' => ['nullable', 'string', 'max:30'],
-            'facility_id' => ['required', 'integer', 'exists:facilities,id'],
+            'facility_id' => [
+                'required',
+                'integer',
+                Rule::exists('facilities', 'id')->where('status', 'active'),
+            ],
             'booking_channel' => ['sometimes', 'string', Rule::in(['web', 'mobile', 'admin'])],
             'start_at' => ['required', 'date', 'after_or_equal:now'],
             'end_at' => ['required', 'date', 'after:start_at'],
@@ -43,9 +67,26 @@ class BookingController extends Controller
         ]);
 
         $booking = DB::transaction(function () use ($request, $validated): Booking {
+            \App\Models\Facility::whereKey($validated['facility_id'])->lockForUpdate()->firstOrFail();
+
             $customerId = $validated['customer_id'] ?? null;
 
-            if (! $customerId) {
+            if ($request->user() !== null
+                && strtolower((string) $request->user()->role) === 'customer') {
+                $customerId = $request->user()->customer()->value('id');
+
+                if ($customerId === null) {
+                    $customer = Customer::query()->firstOrCreate(
+                        ['email' => $request->user()->email],
+                        [
+                            'name' => $request->user()->name,
+                            'phone' => null,
+                            'user_id' => $request->user()->id,
+                        ],
+                    );
+                    $customerId = $customer->id;
+                }
+            } elseif (! $customerId) {
                 $customer = Customer::query()->firstOrCreate(
                     ['email' => $validated['customer_email']],
                     [
@@ -96,17 +137,33 @@ class BookingController extends Controller
     {
         $this->authorize('update', $booking);
 
-        $validated = $request->validate([
-            'customer_id' => ['sometimes', 'integer', 'exists:customers,id'],
-            'facility_id' => ['sometimes', 'integer', 'exists:facilities,id'],
-            'booking_channel' => ['sometimes', 'string', Rule::in(['web', 'mobile', 'admin'])],
-            'start_at' => ['sometimes', 'date'],
-            'end_at' => ['sometimes', 'date'],
-            'status' => ['sometimes', 'string', Rule::in(['pending', 'confirmed', 'cancelled', 'completed'])],
-            'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
-        ]);
+        $role = strtolower((string) $request->user()->role);
+        if ($role === 'customer') {
+            $rules = [
+                'start_at' => ['sometimes', 'date'],
+                'end_at' => ['sometimes', 'date'],
+                'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            ];
+        } else {
+            $rules = [
+                'customer_id' => ['sometimes', 'integer', 'exists:customers,id'],
+                'facility_id' => [
+                    'sometimes',
+                    'integer',
+                    Rule::exists('facilities', 'id')->where('status', 'active'),
+                ],
+                'booking_channel' => ['sometimes', 'string', Rule::in(['web', 'mobile', 'admin'])],
+                'start_at' => ['sometimes', 'date'],
+                'end_at' => ['sometimes', 'date'],
+                'status' => ['sometimes', 'string', Rule::in(['pending', 'confirmed', 'cancelled', 'completed'])],
+                'notes' => ['sometimes', 'nullable', 'string', 'max:2000'],
+            ];
+        }
+
+        $validated = $request->validate($rules);
 
         $facilityId = $validated['facility_id'] ?? $booking->facility_id;
+        \App\Models\Facility::whereKey($facilityId)->lockForUpdate()->firstOrFail();
         $startAt = $validated['start_at'] ?? $booking->start_at;
         $endAt = $validated['end_at'] ?? $booking->end_at;
 
